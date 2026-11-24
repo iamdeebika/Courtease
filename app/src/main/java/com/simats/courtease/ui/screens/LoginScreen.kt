@@ -1,4 +1,4 @@
-package com.simats.courtease.ui.screens
+﻿package com.simats.courtease.ui.screens
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -12,21 +12,23 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.simats.courtease.model.User
-import com.simats.courtease.ui.viewmodel.LoginViewModel
 import com.simats.courtease.ui.components.AuthField
 import com.simats.courtease.ui.components.AuthScaffold
 import com.simats.courtease.ui.components.ErrorLine
 import com.simats.courtease.ui.components.GradientButton
 import com.simats.courtease.ui.components.ServerAddressButton
-import com.simats.courtease.ui.components.openLink
 import com.simats.courtease.ui.components.ShowHideButton
+import com.simats.courtease.ui.components.isDebugBuild
+import com.simats.courtease.ui.components.openLink
 import com.simats.courtease.ui.theme.CE
+import com.simats.courtease.ui.viewmodel.LoginViewModel
 
 @Composable
 fun LoginScreen(
@@ -35,6 +37,7 @@ fun LoginScreen(
     onForgot: () -> Unit,
     vm: LoginViewModel = viewModel()
 ) {
+    val appContext = LocalContext.current
     AuthScaffold(title = "Welcome back", subtitle = "Sign in to continue") {
         AuthField(
             value = vm.email,
@@ -74,14 +77,13 @@ fun LoginScreen(
                 modifier = Modifier.clickable(onClick = onSignup)
             )
         }
-        val debuggable = (context.applicationInfo.flags and android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE) != 0
-        if (debuggable) {
+        if (isDebugBuild(appContext)) {
             Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) { ServerAddressButton() }
         }
         Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
             Text(
                 "Privacy policy", color = CE.Muted, fontSize = 14.sp,
-                modifier = Modifier.clickable { openLink(context, "https://iamdeebika.github.io/courtease-privacy/") }
+                modifier = Modifier.clickable { openLink(appContext, "https://iamdeebika.github.io/courtease-privacy/") }
             )
         }
     }

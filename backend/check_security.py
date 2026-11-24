@@ -12,7 +12,7 @@ from security import SECRET_KEY, verify_secret
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
-PUBLIC = {"/health", "/auth/signup", "/auth/login", "/auth/reset-password"}
+PUBLIC = {"/health", "/auth/signup", "/auth/login", "/auth/reset-password", "/devices/unregister"}  # sign-out must work without a login; it deletes only the exact token sent
 KNOWN_DEMO_PASSWORDS = ["Registry#2026", "Judge#2026", "Lawyer#2026"]
 
 levels = []
@@ -121,7 +121,7 @@ if open_routes:
     for r in open_routes:
         print("        ", r)
 else:
-    say("PASS", "Every route except health, signup, login and password reset requires a login.")
+    say("PASS", "Every route except health, signup, login, password reset and the push sign-out requires a login.")
 if role_gaps:
     say("FAIL", f"{len(role_gaps)} route(s) are missing a role check:")
     for r in role_gaps:
