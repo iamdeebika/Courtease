@@ -1,22 +1,14 @@
 package com.simats.courtease.ui.screens
 
 import android.widget.Toast
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
@@ -31,10 +23,8 @@ import com.simats.courtease.model.label
 import com.simats.courtease.ui.components.BodyText
 import com.simats.courtease.ui.components.CaseStatusPill
 import com.simats.courtease.ui.components.CourtCard
-import com.simats.courtease.ui.components.CourtField
 import com.simats.courtease.ui.components.CourtScaffold
 import com.simats.courtease.ui.components.EmptyCard
-import com.simats.courtease.ui.components.OutlineButton
 import com.simats.courtease.ui.components.PrimaryButton
 import com.simats.courtease.ui.components.ScreenHeader
 import com.simats.courtease.ui.components.SectionTitle
@@ -55,7 +45,6 @@ fun ScrutinyScreen(caseId: Int, onBack: () -> Unit) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val c = Store.state.cases.firstOrNull { it.id == caseId }
-    var returning by remember { mutableStateOf(false) }
 
     CourtScaffold(onBack = onBack) {
         if (c == null) {
@@ -113,24 +102,22 @@ fun ScrutinyScreen(caseId: Int, onBack: () -> Unit) {
 
         when (c.status) {
             CaseStatus.FILED -> {
-                if (allPass) {
-                    PrimaryButton("Register case", {
-                        scope.launch {
-                            val result = CaseRepo.registerCase(c.id)
-                            if (result == null) {
-                                Toast.makeText(
-                                    context, "Registered as ${Store.caseById(c.id)?.caseNo}", Toast.LENGTH_LONG
-                                ).show()
-                                onBack()
-                            } else {
-                                Toast.makeText(context, result, Toast.LENGTH_LONG).show()
-                            }
-                        }
-                    })
-                } else {
-                    WarnBanner("Checks failed", "Return the case so the lawyer can correct it.")
+                if (!allPass) {
+                    WarnBanner("Some checks are incomplete", "The registry cannot return a filed case, so it goes on to allocation.")
                 }
-                OutlineButton("Return to lawyer", { returning = true }, Modifier.fillMaxWidth(), color = CE.Red)
+                PrimaryButton("Check done: send for allocation", {
+                    scope.launch {
+                        val result = CaseRepo.registerCase(c.id)
+                        if (result == null) {
+                            Toast.makeText(
+                                context, "Registered as ${Store.caseById(c.id)?.caseNo}. Ready for allocation.", Toast.LENGTH_LONG
+                            ).show()
+                            onBack()
+                        } else {
+                            Toast.makeText(context, result, Toast.LENGTH_LONG).show()
+                        }
+                    }
+                })
             }
             CaseStatus.RETURNED -> {
                 SectionTitle("Returned for correction")
@@ -141,40 +128,5 @@ fun ScrutinyScreen(caseId: Int, onBack: () -> Unit) {
             }
             else -> BodyText("This case has already passed scrutiny.")
         }
-    }
-
-    if (returning && c != null) {
-        var note by remember { mutableStateOf("") }
-        var error by remember { mutableStateOf<String?>(null) }
-        val failed = Store.scrutiny(c).filter { !it.second }
-        AlertDialog(
-            onDismissRequest = { returning = false },
-            title = { Text("Return ${c.label}") },
-            text = {
-                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    if (failed.isNotEmpty()) {
-                        BodyText("Failed checks are added automatically:")
-                        failed.forEach { Text("• ${it.first}", color = CE.Red, fontSize = 14.sp) }
-                    }
-                    CourtField("Note to the lawyer", note, { note = it; error = null })
-                    error?.let { Text(it, color = CE.Red, fontSize = 14.sp) }
-                }
-            },
-            confirmButton = {
-                TextButton(onClick = {
-                    scope.launch {
-                        val result = CaseRepo.returnCase(c.id, note)
-                        if (result == null) {
-                            returning = false
-                            Toast.makeText(context, "Case returned to the lawyer", Toast.LENGTH_SHORT).show()
-                            onBack()
-                        } else {
-                            error = result
-                        }
-                    }
-                }) { Text("Return", color = CE.Red) }
-            },
-            dismissButton = { TextButton(onClick = { returning = false }) { Text("Cancel") } }
-        )
     }
 }

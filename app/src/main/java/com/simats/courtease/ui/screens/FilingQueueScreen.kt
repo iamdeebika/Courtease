@@ -14,21 +14,14 @@ import com.simats.courtease.ui.components.SectionTitle
 fun FilingQueueScreen(onBack: () -> Unit, onOpen: (Int) -> Unit) {
     val cases = Store.state.cases
     val filed = cases.filter { it.status == CaseStatus.FILED }.sortedBy { it.filedAt }
-    val returned = cases.filter { it.status == CaseStatus.RETURNED }
 
     CourtScaffold(onBack = onBack) {
-        ScreenHeader("REGISTRY", "Filing queue", "${filed.size} to scrutinise")
+        ScreenHeader("REGISTRY", "Filing queue", "${filed.size} to check")
 
-        SectionTitle("Pending scrutiny")
+        SectionTitle("Pending check")
         if (filed.isEmpty()) EmptyCard("All clear", "No filings are waiting.")
         filed.forEach { c ->
             RegistryCaseCard(c, detail = "Filed ${Dates.stamp(c.filedAt)}", onClick = { onOpen(c.id) })
-        }
-
-        SectionTitle("Returned to lawyers")
-        if (returned.isEmpty()) EmptyCard("None", "No case is waiting for the lawyer to correct it.")
-        returned.forEach { c ->
-            RegistryCaseCard(c, detail = "${c.defects.size} defect(s)", onClick = { onOpen(c.id) })
         }
     }
 }

@@ -628,6 +628,9 @@ def file_case(cid: int, user: User = Depends(lawyer_user), db: Session = Depends
         raise HTTPException(status_code=400, detail="This case has already been filed")
     if not (c.title.strip() and c.claimant.strip() and c.respondent.strip()):
         raise HTTPException(status_code=400, detail="Complete the case details first")
+    failed = [name for name, ok in scrutiny(db, c) if not ok]
+    if failed:
+        raise HTTPException(status_code=400, detail="Complete before filing: " + ", ".join(failed))
     c.status = "filed"
     c.filed_at = utcnow()
     c.defects = ""
@@ -768,22 +771,10 @@ def file_doc(did: int, user: User = Depends(lawyer_user), db: Session = Depends(
 
 @app.post("/registry/cases/{cid}/return", response_model=CaseOut)
 def return_case(cid: int, body: ReturnIn, reg: User = Depends(registry_user), db: Session = Depends(get_db)):
-    c = get_case(db, cid)
-    if c.status != "filed":
-        raise HTTPException(status_code=400, detail="Only filed cases can be returned")
-    defects = [f"Needs attention: {name}" for name, ok in scrutiny(db, c) if not ok]
-    if body.note.strip():
-        defects.append(body.note.strip()[:200])
-    if not defects:
-        raise HTTPException(status_code=400, detail="Add a note: no checklist item has failed")
-    c.status = "returned"
-    c.defects = "\n".join(defects)
-    teams = teams_of(db, c.id)
-    tell(db, teams["claimant"][:1], "Case returned", f"{c.title}: {defects[0]}", c.id)
-    audit(db, reg.id, "Returned case", f"{c.title} · {len(defects)} defect(s)")
-    db.commit()
-    db.refresh(c)
-    return case_out(c, teams, reg)
+    raise HTTPException(
+        status_code=403,
+        detail="The registry cannot return a filed case. Filing needs all required documents, so a filed case goes to allocation.",
+    )
 
 
 @app.post("/registry/cases/{cid}/register", response_model=CaseOut)
@@ -791,8 +782,6 @@ def register_case(cid: int, reg: User = Depends(registry_user), db: Session = De
     c = get_case(db, cid)
     if c.status != "filed":
         raise HTTPException(status_code=400, detail="Only filed cases can be registered")
-    if any(not ok for _, ok in scrutiny(db, c)):
-        raise HTTPException(status_code=400, detail="Scrutiny checks have failed. Return the case instead")
     c.case_no = next_case_no(db)
     c.status = "registered"
     c.defects = ""
