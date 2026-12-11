@@ -32,6 +32,7 @@ import com.simats.courtease.ui.screens.LawyerDashboardScreen
 import com.simats.courtease.ui.screens.LoginScreen
 import com.simats.courtease.ui.screens.NoticesScreen
 import com.simats.courtease.ui.screens.NotificationsScreen
+import com.simats.courtease.ui.screens.OutcomeInsightsScreen
 import com.simats.courtease.ui.screens.ProfileScreen
 import com.simats.courtease.ui.screens.RegistryDashboardScreen
 import com.simats.courtease.ui.screens.ReportScreen
@@ -55,9 +56,10 @@ object Routes {
     const val STATUS = "status"
     const val ALERTS = "alerts"
     const val PROFILE = "profile"
+    const val ANALYSIS = "analysis"
     const val LAW = "law"
     const val SAVED = "saved"
-    const val ANALYSIS = "analysis"
+    const val OUTCOME_INSIGHTS = "outcome_insights"
 
     const val REGISTRY = "registry"
     const val ACCOUNTS = "accounts"
@@ -164,7 +166,10 @@ fun AppNavigation() {
 
         composable(Routes.PROFILE) { ProfileScreen(onBack = back, onSignOut = signOut) }
 
-        // ---------- research and analysis (lawyers and judges) ----------
+        // ---------- analysis, law search & saved precedents ----------
+        composable("${Routes.ANALYSIS}/{id}", arguments = idArg) { entry ->
+            AnalysisScreen(caseId = entry.arguments?.getInt("id") ?: 0, onBack = back)
+        }
         composable("${Routes.LAW}/{id}", arguments = idArg) { entry ->
             val id = entry.arguments?.getInt("id") ?: 0
             LawSearchScreen(
@@ -173,13 +178,13 @@ fun AppNavigation() {
                 onOpenSaved = { nav.navigate("${Routes.SAVED}/$id") }
             )
         }
-
         composable("${Routes.SAVED}/{id}", arguments = idArg) { entry ->
             SavedPrecedentsScreen(caseId = entry.arguments?.getInt("id") ?: 0, onBack = back)
         }
 
-        composable("${Routes.ANALYSIS}/{id}", arguments = idArg) { entry ->
-            AnalysisScreen(caseId = entry.arguments?.getInt("id") ?: 0, onBack = back)
+        // ---------- outcome insights (lawyer-only) ----------
+        composable("${Routes.OUTCOME_INSIGHTS}/{id}", arguments = idArg) { entry ->
+            OutcomeInsightsScreen(caseId = entry.arguments?.getInt("id") ?: 0, onBack = back)
         }
 
         // ---------- registry ----------
@@ -230,9 +235,10 @@ fun AppNavigation() {
                 onEdit = { nav.navigate("${Routes.LFORM}/$id") },
                 onDocs = { nav.navigate("${Routes.LDOCS}/$id") },
                 onTeam = { nav.navigate("${Routes.LTEAM}/$id") },
-                onLaw = { nav.navigate("${Routes.LAW}/$id") },
-                onSavedLaw = { nav.navigate("${Routes.SAVED}/$id") },
                 onAnalysis = { nav.navigate("${Routes.ANALYSIS}/$id") },
+                onLaw = { nav.navigate("${Routes.LAW}/$id") },
+                onSaved = { nav.navigate("${Routes.SAVED}/$id") },
+                onOutcomeInsights = { nav.navigate("${Routes.OUTCOME_INSIGHTS}/$id") },
                 onDeleted = back
             )
         }
@@ -294,9 +300,9 @@ fun AppNavigation() {
                 caseId = id,
                 onBack = back,
                 onRecused = back,
+                onAnalysis = { nav.navigate("${Routes.ANALYSIS}/$id") },
                 onLaw = { nav.navigate("${Routes.LAW}/$id") },
-                onSavedLaw = { nav.navigate("${Routes.SAVED}/$id") },
-                onAnalysis = { nav.navigate("${Routes.ANALYSIS}/$id") }
+                onSaved = { nav.navigate("${Routes.SAVED}/$id") }
             )
         }
     }

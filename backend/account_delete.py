@@ -1,4 +1,4 @@
-﻿import secrets
+import secrets
 import time
 
 from fastapi import Depends, HTTPException

@@ -13,10 +13,14 @@ import androidx.compose.runtime.Composable
 
 // Rows shown on the lawyer's case screen and the judge's bench view.
 @Composable
-fun LawLinks(onSearch: () -> Unit, onSaved: () -> Unit, onAnalysis: () -> Unit = {}) {
+fun LawLinks(
+    onAnalysis: () -> Unit = {},
+    onLaw: () -> Unit = {},
+    onSaved: () -> Unit = {}
+) {
     ToolRow(Icons.Default.Info, "Case analysis", "Read documents, timeline, issues", onAnalysis)
-    ToolRow(Icons.Default.Search, "Law and precedent", "Search judgments and orders", onSearch)
-    ToolRow(Icons.Default.Star, "Saved precedents", "Only you can see these", onSaved)
+    ToolRow(Icons.Default.Search, "Law search", "Search Indian Kanoon judgments & statutes", onLaw)
+    ToolRow(Icons.Default.Star, "Saved precedents", "Review saved and manual citations", onSaved)
 }
 
 // Opens a web address in the phone's browser. Only http and https links are allowed.

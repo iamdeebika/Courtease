@@ -8,6 +8,7 @@ import retrofit2.http.Body
 import retrofit2.http.DELETE
 import retrofit2.http.GET
 import retrofit2.http.Multipart
+import retrofit2.http.PATCH
 import retrofit2.http.POST
 import retrofit2.http.PUT
 import retrofit2.http.Part
@@ -119,20 +120,6 @@ interface ApiService {
     @POST("cases/{id}/analysis/seen") suspend fun markSeen(@Path("id") id: Int): Response<MessageDto>
     @GET("cases/{id}/report") suspend fun caseReport(@Path("id") id: Int): Response<ResponseBody>
 
-    // law search and saved precedents
-    @GET("law/search")
-    suspend fun lawSearch(@Query("q") q: String, @Query("offset") offset: Int): Response<LawSearchDto>
-    @GET("law/document/{id}/pages")
-    suspend fun lawPages(
-        @Path("id") id: String,
-        @Query("after") after: Int,
-        @Query("limit") limit: Int
-    ): Response<PagesDto>
-    @POST("precedents") suspend fun savePrecedent(@Body body: SavedBody): Response<SavedDto>
-    @POST("precedents/manual") suspend fun saveManualPrecedent(@Body body: ManualBody): Response<SavedDto>
-    @GET("precedents") suspend fun savedPrecedents(@Query("case_id") caseId: Int): Response<List<SavedDto>>
-    @DELETE("precedents/{id}") suspend fun deletePrecedent(@Path("id") id: Int): Response<MessageDto>
-
     // overview
     @GET("upcoming") suspend fun upcoming(): Response<UpcomingDto>
     @GET("cases/{id}/history") suspend fun history(@Path("id") id: Int): Response<HistoryDto>
@@ -148,4 +135,37 @@ interface ApiService {
     @POST("devices/unregister") suspend fun unregisterDevice(@Body body: TokenBody): Response<MessageDto>
     @GET("push/settings") suspend fun pushSettings(): Response<PushSettingsDto>
     @PUT("push/settings") suspend fun savePushSettings(@Body body: PushSettingsBody): Response<PushSettingsDto>
+
+    // case outcome insights (lawyer-only)
+    @POST("api/cases/{id}/outcome-analysis")
+    suspend fun startOutcomeAnalysis(
+        @Path("id") caseId: Int,
+        @Body body: StartOutcomeAnalysisBody? = null
+    ): Response<StartOutcomeAnalysisDto>
+    @GET("api/outcome-analysis/{id}/status")
+    suspend fun outcomeAnalysisStatus(@Path("id") analysisId: Int): Response<OutcomeAnalysisStatusDto>
+    @GET("api/outcome-analysis/{id}")
+    suspend fun outcomeAnalysis(@Path("id") analysisId: Int): Response<OutcomeAnalysisFullDto>
+    @PATCH("api/outcome-analysis/{id}/notes")
+    suspend fun saveOutcomeNotes(@Path("id") analysisId: Int, @Body body: OutcomeNotesBody): Response<OutcomeNotesUpdatedDto>
+    @GET("api/cases/{id}/outcome-analysis")
+    suspend fun listOutcomeAnalyses(@Path("id") caseId: Int): Response<OutcomeAnalysisHistoryDto>
+    @GET("api/cases/{id}/outcome-analysis/latest")
+    suspend fun latestOutcomeAnalysis(@Path("id") caseId: Int): Response<LatestOutcomeAnalysisDto>
+    @GET("api/outcome-analysis/{id}/pdf")
+    suspend fun outcomeAnalysisPdf(@Path("id") analysisId: Int): Response<ResponseBody>
+
+    // Indian Kanoon.dev law search and saved precedents
+    @GET("law/search")
+    suspend fun lawSearch(@Query("q") q: String, @Query("offset") offset: Int): Response<LawSearchDto>
+    @GET("law/document/{id}/pages")
+    suspend fun lawPages(
+        @Path("id") id: String,
+        @Query("after") after: Int,
+        @Query("limit") limit: Int
+    ): Response<PagesDto>
+    @POST("precedents") suspend fun savePrecedent(@Body body: SavedBody): Response<SavedDto>
+    @POST("precedents/manual") suspend fun saveManualPrecedent(@Body body: ManualBody): Response<SavedDto>
+    @GET("precedents") suspend fun savedPrecedents(@Query("case_id") caseId: Int): Response<List<SavedDto>>
+    @DELETE("precedents/{id}") suspend fun deletePrecedent(@Path("id") id: Int): Response<MessageDto>
 }

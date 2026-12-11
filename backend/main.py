@@ -14,6 +14,7 @@ from sqlalchemy import delete, func, select
 from sqlalchemy.orm import Session
 from summary import install_summary
 from report import install_report
+from outcome_insights import install_outcome_insights
 
 from database import Base, engine, get_db
 from models import (
@@ -27,7 +28,6 @@ from schemas import (
 from security import create_token, decode_token, hash_secret, verify_secret
 from b3 import UPLOAD_DIR, install_b3
 from b4 import install_b4
-from law import install_law
 from reader import install_reader
 from timeline import install_timeline
 from issues import install_issues
@@ -38,6 +38,7 @@ from push import install_push
 from history import install_history
 from upcoming import install_upcoming
 from guard import install_guard
+from law import install_law
 from precedents_manual import install_manual
 Base.metadata.create_all(bind=engine)
 
@@ -904,6 +905,8 @@ def issue_order(cid: int, body: OrderIn, judge: User = Depends(judge_user), db: 
     db.add(o)
     if body.kind == "Judgment":
         c.status = "judgment"
+    from services.outcome_insights.pipeline import mark_case_analyses_stale
+    mark_case_analyses_stale(db, c.id)
     tell(db, everyone(teams_of(db, c.id)), f"{body.kind} issued", f"{label(c)}: {body.title}", c.id)
     audit(db, judge.id, f"Issued {body.kind}", f"{label(c)} · {body.title}")
     db.commit()
@@ -972,7 +975,6 @@ def delete_note(nid: int, judge: User = Depends(judge_user), db: Session = Depen
 
 install_b3(app, sys.modules[__name__])
 install_b4(app, sys.modules[__name__])
-install_law(app, sys.modules[__name__])
 install_reader(app, sys.modules[__name__])
 install_timeline(app, sys.modules[__name__])
 install_issues(app, sys.modules[__name__])
@@ -984,10 +986,12 @@ install_papers(app, sys.modules[__name__])
 install_history(app, sys.modules[__name__])
 install_upcoming(app, sys.modules[__name__])
 install_guard(app, sys.modules[__name__])
+install_law(app, sys.modules[__name__])
 install_manual(app, sys.modules[__name__])
 
 install_push(app, sys.modules[__name__])
 Base.metadata.create_all(bind=engine)
+install_outcome_insights(app, sys.modules[__name__])
 
 from account_delete import install_account_delete
 install_account_delete(app, sys.modules[__name__])

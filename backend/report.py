@@ -12,7 +12,6 @@ from sqlalchemy.orm import Session
 from database import get_db
 from flags import nice
 from integrity import DocFingerprint
-from law import SavedPrecedent
 from models import Case, Document, Order, User
 from summary import endpoint_of, leaks
 
@@ -275,24 +274,6 @@ def build_pdf(*, judge_view, user, c, claimant, respondent, judge_name, docs, or
             for p in f.respondent[:2]:
                 pdf.passage("Respondent's side · " + p.role, p.sentence, source_line(p.doc_name, p.page, p.filed))
 
-    pdf.h2(f"Saved precedents ({len(precedents)})")
-    pdf.small("Only the person who saved a precedent sees it in their own report.")
-    if not precedents:
-        pdf.body("No precedents were saved for this case.")
-    for p in precedents:
-        pdf.keep(26)
-        pdf.h3(p.title)
-        meta = " · ".join(x for x in [p.court, p.doc_date, ("page " + str(p.page)) if p.page else ""] if x)
-        if meta:
-            pdf.indent(meta, 9.5, GREY)
-        if p.snippet:
-            pdf.indent(p.snippet)
-        if p.note:
-            pdf.indent("Note: " + p.note, 9.5, TEAL)
-        if p.source_url:
-            pdf.indent("Source (kanoon.dev): " + p.source_url, 8.5, GREY, "I")
-        pdf.ln(1.5)
-
     pdf.h2("About this report")
     pdf.body(
         "This report was produced by simple rules on the CourtEase server: keyword and pattern matching on the "
@@ -352,11 +333,7 @@ def install_report(app, m):
 
         teams = m.teams_of(db, c.id)
         orders = list(db.scalars(select(Order).where(Order.case_id == c.id).order_by(Order.id)))
-        precedents = list(db.scalars(
-            select(SavedPrecedent)
-            .where(SavedPrecedent.user_id == user.id, SavedPrecedent.case_id == c.id)
-            .order_by(SavedPrecedent.id)
-        ))
+        precedents = []
         judge = db.get(User, c.judge_id) if c.judge_id else None
         has_drafts = any((not d.filed) and d.side == my_side for d in docs)
         label = m.label(c)

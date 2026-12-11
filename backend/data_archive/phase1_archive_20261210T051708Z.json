@@ -1,0 +1,79 @@
+{
+  "archived_at_utc": "20261210T051708Z",
+  "tables": {
+    "hearing_preparation_notes": [],
+    "judgment_summaries": [],
+    "judgment_documents": [],
+    "case_online_evidence": [],
+    "online_research_results": [],
+    "online_research_sources": [
+      {
+        "id": 1,
+        "key": "kanoon",
+        "name": "Indian Kanoon (kanoon.dev)",
+        "category": "legal_db",
+        "base_url": "https://indiankanoon.org",
+        "access_mode": "api",
+        "requires_api_key": 0,
+        "enabled": 1,
+        "notes": "Searches public judgments & statutes via api.kanoon.dev."
+      },
+      {
+        "id": 2,
+        "key": "sci",
+        "name": "Supreme Court of India",
+        "category": "judgment",
+        "base_url": "https://www.sci.gov.in",
+        "access_mode": "portal_fallback",
+        "requires_api_key": 0,
+        "enabled": 1,
+        "notes": "Official portal. Provides direct search link & permitted URL/PDF import."
+      },
+      {
+        "id": 3,
+        "key": "high_courts",
+        "name": "High Courts (eCourts)",
+        "category": "judgment",
+        "base_url": "https://hcservices.ecourts.gov.in",
+        "access_mode": "portal_fallback",
+        "requires_api_key": 0,
+        "enabled": 1,
+        "notes": "CAPTCHA-protected official portal. Open link externally and import PDF/URL."
+      },
+      {
+        "id": 4,
+        "key": "ecourts",
+        "name": "eCourts Services",
+        "category": "government",
+        "base_url": "https://services.ecourts.gov.in",
+        "access_mode": "portal_fallback",
+        "requires_api_key": 0,
+        "enabled": 1,
+        "notes": "CAPTCHA-protected case status portal. Open link externally."
+      },
+      {
+        "id": 5,
+        "key": "indiacode",
+        "name": "India Code (Central Legislation)",
+        "category": "legislation",
+        "base_url": "https://www.indiacode.nic.in",
+        "access_mode": "portal_fallback",
+        "requires_api_key": 0,
+        "enabled": 1,
+        "notes": "Official central Acts repository. Provides direct search link & PDF/URL import."
+      },
+      {
+        "id": 6,
+        "key": "egazette",
+        "name": "e-Gazette of India",
+        "category": "government",
+        "base_url": "https://egazette.gov.in",
+        "access_mode": "portal_fallback",
+        "requires_api_key": 0,
+        "enabled": 1,
+        "notes": "Official Government of India publications & notifications."
+      }
+    ],
+    "saved_precedents": []
+  }
+}

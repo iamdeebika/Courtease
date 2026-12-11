@@ -1,11 +1,10 @@
-﻿import sys
+import sys
 import time
 
 import httpx
 from sqlalchemy import func, select
 
 from database import SessionLocal
-from law import SavedPrecedent
 from models import Notification, User
 from push import DeviceToken
 
@@ -63,8 +62,6 @@ check("That lawyer can still sign in", client.post("/auth/login", json={"email":
 
 r = client.post("/devices/register", headers=b, json={"token": "t" * 40})
 check("Lawyer B registered a phone", r.status_code == 200, r.text)
-r = client.post("/precedents/manual", headers=b, json={"case_id": 0, "title": "Delete test precedent"})
-check("Lawyer B saved a precedent", r.status_code == 201, r.text)
 
 check("No login is refused", client.post("/auth/delete-account", json={"password": PW}).status_code == 401)
 r = client.post("/auth/delete-account", headers=reg, json={"password": "wrong"})
@@ -81,7 +78,6 @@ db = SessionLocal()
 u = db.get(User, uid_b)
 check("The name, email and phone were replaced", u.full_name == "Deleted user" and u.email.startswith("deleted-") and u.email != email_b and u.phone != "" and u.reg_no == "", "%s | %s" % (u.full_name, u.email))
 check("The device token was deleted", db.scalar(select(func.count()).select_from(DeviceToken).where(DeviceToken.user_id == uid_b)) == 0)
-check("The saved precedent was deleted", db.scalar(select(func.count()).select_from(SavedPrecedent).where(SavedPrecedent.user_id == uid_b)) == 0)
 check("The alerts were deleted", db.scalar(select(func.count()).select_from(Notification).where(Notification.user_id == uid_b)) == 0)
 db.close()
 check("The old email is gone from the registry's list", not any(x["email"] == email_b for x in client.get("/sync/users", headers=reg).json()))

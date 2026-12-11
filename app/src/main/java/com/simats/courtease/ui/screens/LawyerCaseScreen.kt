@@ -11,6 +11,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Create
 import androidx.compose.material.icons.filled.Email
 import androidx.compose.material.icons.filled.Person
+import androidx.compose.material.icons.filled.Star
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -66,9 +67,10 @@ fun LawyerCaseScreen(
     onEdit: () -> Unit,
     onDocs: () -> Unit,
     onTeam: () -> Unit,
-    onLaw: () -> Unit = {},
-    onSavedLaw: () -> Unit = {},
     onAnalysis: () -> Unit = {},
+    onLaw: () -> Unit = {},
+    onSaved: () -> Unit = {},
+    onOutcomeInsights: () -> Unit = {},
     onDeleted: () -> Unit
 ) {
     val context = LocalContext.current
@@ -133,7 +135,13 @@ fun LawyerCaseScreen(
         if (editable && lead) ToolRow(Icons.Default.Create, "Edit details", "Parties, type, court fee", onEdit)
         ToolRow(Icons.Default.Email, "Documents", "$docCount document(s)", onDocs)
         ToolRow(Icons.Default.Person, "Team workspace", "Chat, notes and tasks", onTeam)
-        LawLinks(onLaw, onSavedLaw, onAnalysis)
+        LawLinks(onAnalysis, onLaw, onSaved)
+        ToolRow(
+            Icons.Default.Star,
+            "Outcome Insights",
+            "Predictive strength, evidence gaps & precedents",
+            onOutcomeInsights
+        )
 
         if (editable && lead) {
             PrimaryButton(

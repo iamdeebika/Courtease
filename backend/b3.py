@@ -170,6 +170,9 @@ def install_b3(app, m):
         )
         db.add(d)
         m.audit(db, user.id, "Uploaded document", f"{m.label(c)} · {doc_type} · {name}")
+        db.flush()
+        from services.outcome_insights.pipeline import mark_case_analyses_stale
+        mark_case_analyses_stale(db, c.id)
         db.commit()
         db.refresh(d)
         return m.doc_out(d)
@@ -203,6 +206,8 @@ def install_b3(app, m):
             case_id=c.id, name=name, doc_type="Vakalatnama", side="respondent", filed=True,
             uploaded_by=user.id, pages=max(pages, 1), stored_name=stored, size=size, mime=mime,
         ))
+        from services.outcome_insights.pipeline import mark_case_analyses_stale
+        mark_case_analyses_stale(db, c.id)
         c.status = "pleadings"
         m.tell(
             db, teams["claimant"][:1] + ([c.judge_id] if c.judge_id else []) + m.registry_ids(db),

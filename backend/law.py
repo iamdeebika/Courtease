@@ -280,10 +280,15 @@ def _get(path: str, params: dict):
         hit = _cache.get(key)
         if hit and now - hit[0] < CACHE_SECONDS:
             return "ok", hit[1], 0
+    headers = {"User-Agent": "CourtEase-college-project", "Accept": "application/json"}
+    token = os.getenv("KANOON_API_TOKEN", "").strip()
+    if token:
+        headers["Authorization"] = f"Bearer {token}"
+    base_url = os.getenv("KANOON_API_BASE", BASE).rstrip("/")
     try:
         r = httpx.get(
-            BASE + path, params=params, timeout=TIMEOUT,
-            headers={"User-Agent": "CourtEase-college-project", "Accept": "application/json"},
+            base_url + path, params=params, timeout=TIMEOUT,
+            headers=headers,
             )
     except httpx.HTTPError:
         return "unavailable", None, 0

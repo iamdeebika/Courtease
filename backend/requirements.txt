@@ -7,3 +7,5 @@ pydantic[email]
 python-dotenv
 bcrypt
 PyJWT
+google-genai
+httpx

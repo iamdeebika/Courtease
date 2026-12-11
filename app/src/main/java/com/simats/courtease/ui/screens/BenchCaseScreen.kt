@@ -1,4 +1,4 @@
-﻿package com.simats.courtease.ui.screens
+package com.simats.courtease.ui.screens
 
 import android.widget.Toast
 import androidx.compose.foundation.background
@@ -149,9 +149,9 @@ fun BenchCaseScreen(
     caseId: Int,
     onBack: () -> Unit,
     onRecused: () -> Unit,
+    onAnalysis: () -> Unit = {},
     onLaw: () -> Unit = {},
-    onSavedLaw: () -> Unit = {},
-    onAnalysis: () -> Unit = {}
+    onSaved: () -> Unit = {}
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -193,7 +193,7 @@ fun BenchCaseScreen(
             BenchStat(docs.size, "Filed documents", Modifier.weight(1f))
         }
 
-        LawLinks(onLaw, onSavedLaw, onAnalysis)
+        LawLinks(onAnalysis, onLaw, onSaved)
 
         if (canReview) PrimaryButton("Start review", {
             scope.launch { toast(CaseRepo.startReview(c.id) ?: "Review started") }
